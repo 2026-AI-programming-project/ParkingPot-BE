@@ -28,7 +28,6 @@ def test_implicit_app_uses_parking_environment_with_custom_auth_db(tmp_path, mon
     auth_path = tmp_path / "custom-members.sqlite3"
     parking_path = tmp_path / "synced-parking.db"
     monkeypatch.setenv("APP_ENV", "test")
-    monkeypatch.setenv("MAIL_BACKEND", "file")
     monkeypatch.setenv("DATABASE_PATH", str(auth_path))
     monkeypatch.setenv("PARKING_DB_PATH", str(parking_path))
     monkeypatch.setenv("PARKING_STATUS_SERVICE_KEY", "")

@@ -8,8 +8,6 @@ from app.modules.auth.dependencies import (
     client_ip,
 )
 from app.modules.auth.schemas import (
-    EmailCodeRequest,
-    EmailCodeResponse,
     LoginRequest,
     LoginResponse,
     MessageResponse,
@@ -23,27 +21,6 @@ from app.modules.auth.schemas import (
 from app.modules.reviews.service import anonymize_user_reviews
 
 router = APIRouter()
-
-
-@router.post(
-    "/auth/email-verifications",
-    response_model=EmailCodeResponse,
-    status_code=202,
-    tags=["인증"],
-    summary="이메일 인증번호 발송",
-)
-def send_code(
-    data: EmailCodeRequest, request: Request, service: AuthServiceDep, credentials: Credentials
-):
-    user = None
-    if data.purpose != "signup":
-        user = service.authenticate(credentials.credentials if credentials else None)
-    service.request_code(str(data.email), data.purpose, user, client_ip(request))
-    return {
-        "message": "인증번호가 발송되었습니다.",
-        "expires_in": service.settings.code_ttl_seconds,
-        "resend_after": service.settings.code_resend_seconds,
-    }
 
 
 @router.post(

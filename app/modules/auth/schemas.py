@@ -2,10 +2,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
-Code = Annotated[str, Field(pattern=r"^[0-9]{6}$")]
 Password = Annotated[str, Field(min_length=8, max_length=128)]
 Nickname = Annotated[str, Field(min_length=2, max_length=30)]
-Purpose = Literal["signup", "email_change", "password_change"]
 
 
 class RequestModel(BaseModel):
@@ -32,15 +30,9 @@ class UserResponse(BaseModel):
     nickname: str
 
 
-class EmailCodeRequest(RequestModel):
-    email: EmailStr
-    purpose: Purpose = "signup"
-
-
 class SignupRequest(RequestModel):
     email: EmailStr
     nickname: Nickname
-    verification_code: Code
     password: Password
     password_confirm: Password
 
@@ -67,11 +59,6 @@ class LoginResponse(MessageResponse):
     user: UserResponse
 
 
-class EmailCodeResponse(MessageResponse):
-    expires_in: int
-    resend_after: int
-
-
 class PasswordVerifyRequest(RequestModel):
     password: Annotated[str, Field(min_length=1, max_length=128)]
 
@@ -81,8 +68,6 @@ class ProfileUpdateRequest(RequestModel):
     nickname: Nickname | None = None
     password: Password | None = None
     password_confirm: Password | None = None
-    email_verification_code: Code | None = None
-    password_verification_code: Code | None = None
 
     @model_validator(mode="after")
     def validate_changes(self):
@@ -93,12 +78,8 @@ class ProfileUpdateRequest(RequestModel):
         if self.password is not None:
             if self.password != self.password_confirm:
                 raise ValueError("비밀번호와 비밀번호 확인이 일치하지 않습니다.")
-            if self.password_verification_code is None:
-                raise ValueError("비밀번호 변경에는 현재 이메일의 인증번호가 필요합니다.")
-        elif self.password_confirm is not None or self.password_verification_code is not None:
+        elif self.password_confirm is not None:
             raise ValueError("비밀번호 변경 정보를 함께 입력해 주세요.")
-        if self.email is None and self.email_verification_code is not None:
-            raise ValueError("변경할 이메일을 입력해 주세요.")
         return self
 
 

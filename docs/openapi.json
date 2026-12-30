@@ -25,52 +25,6 @@
         }
       }
     },
-    "/api/auth/email-verifications": {
-      "post": {
-        "tags": [
-          "인증"
-        ],
-        "summary": "이메일 인증번호 발송",
-        "operationId": "send_code_api_auth_email_verifications_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EmailCodeRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EmailCodeResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
     "/api/auth/signup": {
       "post": {
         "tags": [
@@ -1174,54 +1128,6 @@
         ],
         "title": "AnonymousSession"
       },
-      "EmailCodeRequest": {
-        "properties": {
-          "email": {
-            "type": "string",
-            "format": "email",
-            "title": "Email"
-          },
-          "purpose": {
-            "type": "string",
-            "enum": [
-              "signup",
-              "email_change",
-              "password_change"
-            ],
-            "title": "Purpose",
-            "default": "signup"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "email"
-        ],
-        "title": "EmailCodeRequest"
-      },
-      "EmailCodeResponse": {
-        "properties": {
-          "message": {
-            "type": "string",
-            "title": "Message"
-          },
-          "expires_in": {
-            "type": "integer",
-            "title": "Expires In"
-          },
-          "resend_after": {
-            "type": "integer",
-            "title": "Resend After"
-          }
-        },
-        "type": "object",
-        "required": [
-          "message",
-          "expires_in",
-          "resend_after"
-        ],
-        "title": "EmailCodeResponse"
-      },
       "FavoriteList": {
         "properties": {
           "items": {
@@ -2111,30 +2017,6 @@
               }
             ],
             "title": "Password Confirm"
-          },
-          "email_verification_code": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[0-9]{6}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Email Verification Code"
-          },
-          "password_verification_code": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[0-9]{6}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Password Verification Code"
           }
         },
         "additionalProperties": false,
@@ -2339,11 +2221,6 @@
             "minLength": 2,
             "title": "Nickname"
           },
-          "verification_code": {
-            "type": "string",
-            "pattern": "^[0-9]{6}$",
-            "title": "Verification Code"
-          },
           "password": {
             "type": "string",
             "maxLength": 128,
@@ -2362,7 +2239,6 @@
         "required": [
           "email",
           "nickname",
-          "verification_code",
           "password",
           "password_confirm"
         ],
