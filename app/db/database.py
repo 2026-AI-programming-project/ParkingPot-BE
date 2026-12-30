@@ -21,7 +21,7 @@ class Database:
         db.execute("PRAGMA foreign_keys = ON")
         try:
             if write:
-                # Serializes read/consume/write flows to prevent code reuse races.
+                # Serialize checks and writes to keep account changes atomic.
                 db.execute("BEGIN IMMEDIATE")
             yield db
             db.commit()
