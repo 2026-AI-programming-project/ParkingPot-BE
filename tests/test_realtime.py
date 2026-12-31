@@ -115,8 +115,6 @@ def test_successful_refresh_saves_all_pages(tmp_path, monkeypatch):
     settings = Settings(
         database_path=str(tmp_path / "realtime.db"),
         status_service_key="test-key",
-        realtime_sido_code="11",
-        realtime_sigungu_code="11110",
     )
     init_db(settings)
     pages = []
@@ -130,7 +128,7 @@ def test_successful_refresh_saves_all_pages(tmp_path, monkeypatch):
     monkeypatch.setattr("app.realtime.fetch_page", fetch)
     assert refresh_realtime_once(settings) == 2
     assert [page for page, _ in pages] == [1, 2]
-    assert pages[0][1] == {"sido_code": "11", "sigungu_code": "11110"}
+    assert pages[0][1] == {}
     with connect(settings) as connection:
         assert connection.execute("SELECT COUNT(*) FROM realtime_status").fetchone()[0] == 2
 

@@ -48,7 +48,9 @@ def refresh_realtime_once(settings: Settings, stop: threading.Event | None = Non
     """Fetch every page before committing, so a failed cycle keeps the last snapshot."""
     items: list[dict] = []
     page = 1
-    page_size = 1000
+    # The provider returns valid realtime pages at 100 rows; larger pages can
+    # produce an unparseable gateway error response.
+    page_size = 100
     with httpx.Client() as client:
         while not (stop and stop.is_set()):
             batch, total = fetch_page(
@@ -57,8 +59,6 @@ def refresh_realtime_once(settings: Settings, stop: threading.Event | None = Non
                 "realtime",
                 page,
                 page_size,
-                sido_code=settings.realtime_sido_code,
-                sigungu_code=settings.realtime_sigungu_code,
             )
             items.extend(batch)
             if not batch or page * page_size >= total:

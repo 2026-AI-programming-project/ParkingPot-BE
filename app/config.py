@@ -15,8 +15,6 @@ class Settings:
     facility_url: str = "https://apis.data.go.kr/B553881/Parking_v1/PrkSttusInfo_v1"
     realtime_url: str = "https://apis.data.go.kr/B553881/Parking_v1/PrkRealtimeInfo_v1"
     realtime_refresh_seconds: int = 120
-    realtime_sido_code: str | None = None
-    realtime_sigungu_code: str | None = None
     realtime_mode: str = "embedded"
     anonymous_idle_days: int = 0
 
@@ -37,8 +35,6 @@ class Settings:
             facility_url=os.getenv("PARKING_FACILITY_URL", cls.facility_url),
             realtime_url=os.getenv("PARKING_REALTIME_URL", cls.realtime_url),
             realtime_refresh_seconds=int(os.getenv("PARKING_REALTIME_REFRESH_SECONDS", "120")),
-            realtime_sido_code=os.getenv("PARKING_REALTIME_SIDO_CODE") or None,
-            realtime_sigungu_code=os.getenv("PARKING_REALTIME_SIGUNGU_CODE") or None,
             realtime_mode=os.getenv("PARKING_REALTIME_MODE", cls.realtime_mode),
             anonymous_idle_days=int(
                 os.getenv("PARKING_ANONYMOUS_IDLE_DAYS", str(cls.anonymous_idle_days))

@@ -19,11 +19,11 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 .venv\Scripts\python -m uvicorn app.main:app --reload
 ```
 
-위 예시의 `11`은 서울 시도코드, `11110`은 종로구 시군구코드입니다. 다른 지역이면 두 코드를 바꾸세요. 기본 주차장 정보는 전국에서 가져오고, 시설·실시간정보는 지정한 지역만 가져옵니다. 실제 API 응답 기준으로 전국 시설정보는 1,706,731건, 서울 전체는 238,045건, 종로구는 5,429건입니다. 시군구 단위로 시작하면 훨씬 빠릅니다.
+위 예시의 `11`은 서울 시도코드, `11110`은 종로구 시군구코드입니다. 다른 지역이면 두 코드를 바꾸세요. 기본 주차장 정보는 전국에서 가져오고, 시설정보는 지정한 지역만 가져옵니다. 실시간정보 API 요청에는 지역 필터를 보내지 않습니다. 실제 API 응답 기준으로 전국 시설정보는 1,706,731건, 서울 전체는 238,045건, 종로구는 5,429건입니다. 시군구 단위로 시작하면 훨씬 빠릅니다.
 
 API 문서는 `http://127.0.0.1:8000/docs`에서 볼 수 있습니다. 처음 실행할 때는 동기화가 끝날 때까지 주차장 목록이 비어 있습니다. 공공 API 호출을 시험할 때는 `.venv\Scripts\python -m app.sync --kind all --sido-code 11 --sigungu-code 11110 --max-pages 1`로 소스별 한 페이지만 가져올 수 있습니다. 이후 같은 명령을 다시 실행하면 저장된 다음 페이지부터 이어받습니다. 처음부터 갱신하려면 `--restart`를 사용하세요. 기본 페이지 크기는 1000건이며 `--page-size`로 조절할 수 있습니다.
 
-전국 시설정보는 약 170만 건이며 실제 조회에서 깊은 페이지가 반복 시간 초과됐습니다. 그래서 시설정보를 포함한 명령에는 지역코드가 필요합니다. 기본정보를 이미 가져왔다면 `.venv\Scripts\python -m app.sync --kind facility --sido-code 11 --sigungu-code 11110` 다음에 `.venv\Scripts\python -m app.sync --kind realtime --sido-code 11 --sigungu-code 11110`을 실행하세요. 다른 지역은 코드를 바꾸면 됩니다. 전국 시설정보를 꼭 시도하려면 `--allow-nationwide-facility`를 명시해야 하며 시간 초과 가능성이 있습니다. 기존 전국 조회의 이어받기 위치는 지역별 조회와 별도로 보존됩니다. 운영 시에는 기본정보를 정기적으로, 실시간 정보는 별도 주기로 갱신해야 합니다. 실시간 응답은 가져온 지 10분이 지나면 `unknown`으로 표시됩니다.
+전국 시설정보는 약 170만 건이며 실제 조회에서 깊은 페이지가 반복 시간 초과됐습니다. 그래서 시설정보를 포함한 명령에는 지역코드가 필요합니다. 기본정보를 이미 가져왔다면 `.venv\Scripts\python -m app.sync --kind facility --sido-code 11 --sigungu-code 11110` 다음에 `.venv\Scripts\python -m app.sync --kind realtime`을 실행하세요. 시설정보 지역코드는 주차장 연결에 맞춰 바꾸면 됩니다. 전국 시설정보를 꼭 시도하려면 `--allow-nationwide-facility`를 명시해야 하며 시간 초과 가능성이 있습니다. 기존 전국 조회의 이어받기 위치는 지역별 조회와 별도로 보존됩니다. 운영 시에는 기본정보를 정기적으로, 실시간 정보는 별도 주기로 갱신해야 합니다. 실시간 응답은 가져온 지 10분이 지나면 `unknown`으로 표시됩니다.
 
 기본값인 `PARKING_REALTIME_MODE=embedded`에서는 `PARKING_STATUS_SERVICE_KEY`가 설정된 API 서버가
 시작할 때 실시간정보를 가져오고 이후 `PARKING_REALTIME_REFRESH_SECONDS`(기본 120초)마다 갱신합니다.
@@ -36,12 +36,11 @@ API와 같은 호스트 및 `PARKING_DB_PATH`를 사용하는 별도 프로세�
 uv run python -m app.realtime
 ```
 
-`PARKING_REALTIME_SIDO_CODE`와 `PARKING_REALTIME_SIGUNGU_CODE`를 설정하면 해당 지역만 조회합니다.
-시설정보도 같은 지역으로 동기화해야 주차장과 연결됩니다. `GET /health/realtime`의
+실시간정보 API는 별도의 지역코드 없이 조회합니다. 시설정보는 조회 지역에 맞춰 동기화해야 주차장과 연결됩니다. `GET /health/realtime`의
 `last_fetched_at`, `linked_lots`, `fresh_linked_lots`, `fresh_mappable_facilities`, `refresh_running`을 확인해 갱신 지연과 연결 상태를 파악할 수
 있습니다. 원천 제공기관이 실시간정보를 제공하지 않는 주차장은 `unknown`으로 표시됩니다.
 서버가 꺼져 있고 별도 worker도 실행하지 않으면 갱신이 멈춥니다. 즉시 한 번 갱신하려면
-`.venv\Scripts\python -m app.sync --kind realtime`을 실행하세요.
+`.venv\Scripts\python -m app.sync --kind realtime --page-size 100`을 실행하세요.
 
 ## API
 

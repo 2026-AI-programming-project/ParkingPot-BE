@@ -84,7 +84,9 @@ def fetch_page(
         "numOfRows": page_size,
         format_key: format_value,
     }
-    if kind != "catalog":
+    # The realtime operation rejects regional filters; only facility lookup
+    # accepts sidoCd/sigunguCd.
+    if kind == "facility":
         if sido_code:
             params["sidoCd"] = sido_code
         if sigungu_code:
@@ -120,5 +122,10 @@ def fetch_page(
                 f"공공데이터 API 연결 오류 ({kind}, {page}페이지, 4회 시도)"
             ) from None
         except (ValueError, TypeError, KeyError):
-            raise SourceError(f"공공데이터 API 응답 해석 실패 ({kind}, {page}페이지)") from None
+            if attempt < 3:
+                time.sleep(2**attempt)
+                continue
+            raise SourceError(
+                f"공공데이터 API 응답 해석 실패 ({kind}, {page}페이지, 4회 시도)"
+            ) from None
     raise AssertionError("unreachable")

@@ -93,9 +93,10 @@ def test_each_provider_uses_its_own_key():
     assert seen[0][1] == "first-key"
     assert [key for _, key, _ in seen[1:]] == ["second-key", "second-key"]
     assert "sidoCd" not in seen[0][2]
-    assert all(
-        params["sidoCd"] == "11" and params["sigunguCd"] == "11110" for _, _, params in seen[1:]
-    )
+    assert seen[1][2]["sidoCd"] == "11"
+    assert seen[1][2]["sigunguCd"] == "11110"
+    assert "sidoCd" not in seen[2][2]
+    assert "sigunguCd" not in seen[2][2]
 
 
 def test_placeholder_is_rejected_before_request():
